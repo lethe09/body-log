@@ -89,7 +89,7 @@ ul.list li span:last-child{font-weight:700;white-space:nowrap;text-align:right}
 <div class="wrap">
   <header class="top">
     <div class="topl">
-      <small>2027年 元旦まで</small>
+      <small>成人式（1/11）まで</small>
       <b id="left">--<span>日</span></b>
       <div class="bar"><i id="prog" style="width:0"></i></div>
     </div>
@@ -159,7 +159,7 @@ ul.list li span:last-child{font-weight:700;white-space:nowrap;text-align:right}
 </div>
 <script>
 {
-const VERSION='v1.8',START='2026-11-25',GOAL='2027-01-01',BASE={w:68.1,f:17.8},TARGET=66;
+const VERSION='v1.9',START='2026-11-25',GOAL='2027-01-11',BASE={w:68.1,f:17.8},TARGET=66;
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
@@ -180,7 +180,7 @@ function renderDay(){
   const d=parse(cur),dw=d.getDay(),e=get(cur);
   const rel=cur===todayK?'今日':cur===addDays(todayK,-1)?'昨日':'';
   $('dlabel').innerHTML='';
-  const em=document.createElement('em');em.textContent=rel||(cur===GOAL?'ゴール':'');
+  const em=document.createElement('em');em.textContent=rel||(cur===GOAL?'成人式':'');
   $('dlabel').append(em,document.createTextNode((d.getMonth()+1)+'月'+d.getDate()+'日（'+WD[dw]+'）'));
   $('prev').disabled=cur<=START;$('next').disabled=cur>=GOAL||cur>=todayK;
   for(const f of ['w','f','sl','st']){const el=$(f);if(document.activeElement!==el)el.value=e[f]??''}
@@ -219,7 +219,7 @@ function draw(){
   let s='';
   const step=(hi-lo)>4?1:0.5;
   for(let v=lo;v<=hi+1e-9;v+=step){s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/>`;if(W>320||Math.round(v*2)%2===0)s+=`<text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--sub)">${v.toFixed(step<1?1:0)}</text>`}
-  const marks=[[START,'11/25'],['2026-12-15','12/15'],[GOAL,'1/1']];if(W>400)marks.splice(1,0,['2026-12-05','12/5']),marks.splice(3,0,['2026-12-25','12/25']);
+  const marks=W>400?[[START,'11/25'],['2026-12-05','12/5'],['2026-12-15','12/15'],['2026-12-25','12/25'],['2027-01-04','1/4'],[GOAL,'1/11']]:[[START,'11/25'],['2026-12-15','12/15'],[GOAL,'1/11']];
   for(const [k,l] of marks)s+=`<text x="${x(k)}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--sub)">${l}</text>`;
   s+=`<line x1="${x(GOAL)}" x2="${x(GOAL)}" y1="${T}" y2="${H-B}" stroke="var(--red)" stroke-dasharray="3 4"/>`;
   s+=`<line x1="${L}" x2="${W-R}" y1="${y(TARGET)}" y2="${y(TARGET)}" stroke="var(--ok)" stroke-width="2" stroke-dasharray="6 4"/><text x="${L+6}" y="${y(TARGET)+15}" font-size="12" font-weight="700" fill="var(--ok)">目標 66kg</text>`;
@@ -239,7 +239,7 @@ function draw2(){
   const bw=(W-L-R)/n,x=k=>L+bw*diff(START,k),y=v=>T+(H-T-B)*(1-v/top);
   let s='';
   for(let v=0;v<=top;v+=top>12000?4000:2000){s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--sub)">${v>=1000?(v/1000)+'k':v}</text>`}
-  const marks=[[START,'11/25'],['2026-12-15','12/15'],[GOAL,'1/1']];if(W>400)marks.splice(1,0,['2026-12-05','12/5']),marks.splice(3,0,['2026-12-25','12/25']);
+  const marks=W>400?[[START,'11/25'],['2026-12-05','12/5'],['2026-12-15','12/15'],['2026-12-25','12/25'],['2027-01-04','1/4'],[GOAL,'1/11']]:[[START,'11/25'],['2026-12-15','12/15'],[GOAL,'1/11']];
   for(const [k,l] of marks)s+=`<text x="${x(k)+bw/2}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--sub)">${l}</text>`;
   const w=Math.max(2,bw*0.7);
   for(const p of pts){const h=Math.max(1,(H-T-B)*p.v/top);s+=`<rect x="${x(p.k)+(bw-w)/2}" y="${y(p.v)}" width="${w}" height="${h}" rx="${Math.min(3,w/2)}" fill="${p.a?'var(--sub)':'var(--red)'}"/>`}
@@ -314,7 +314,7 @@ function patch(k,obj){
 }
 function saveLocal(){try{localStorage.setItem('nyb-data',JSON.stringify(data));return true}catch(e){return false}}
 function save(k){const ok=saveLocal();if(token){clearTimeout(syncTimer);syncTimer=setTimeout(()=>sync(true),1500)}else $('status').textContent=ok?'保存しました（このブラウザ内）':'保存できませんでした（プライベートモードだと保存されません）'}
-const REPO='sou-0828/body-log-data',FILE='log.json',API='https://api.github.com/repos/'+REPO+'/contents/'+FILE;
+const REPO='lethe09/body-log-data',FILE='log.json',API='https://api.github.com/repos/'+REPO+'/contents/'+FILE;
 const cleanTok=t=>String(t||'').replace(/[^A-Za-z0-9_]/g,'');
 let token='';try{token=cleanTok(localStorage.getItem('nyb-token'));if(token)localStorage.setItem('nyb-token',token)}catch(e){}
 let syncing=false,again=false,syncTimer,lastSync='';
